@@ -327,11 +327,11 @@ function home(){let today=data.days[dayKey()]||0,unique=new Set(scenes.filter(s=
 function queueRows(){return data.saved.filter(w=>!coverage(w).length).map(w=>({expression:w,status:"pending",key:norm(w)}))}function exportQueue(){let a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(queueRows(),null,2)],{type:"application/json"}));a.download="generation-queue.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function settings(){
  if(!cloudSession){$('app').innerHTML=cloudPanel();return}
  const email=cloudSession.user?.email||'';
- $('app').innerHTML=`<h2>プロフィール</h2><section class="identity"><i>${esc((email[0]||'I').toUpperCase())}</i><div><b id="profileTitle">${esc(data.displayName||'学習プロフィール')}</b><small>${esc(email)}</small></div></section><button id="editProfile" class="wide" onclick="editProfile()">プロフィールを編集</button><small id="profileStatus" role="status"></small><div id="demandAdmin">${adminSession===cloudSession?adminButton:""}</div><section><h3>学習記録</h3><p>このブラウザに保存されています。</p><button onclick="exportData()">記録を書き出す</button>${localStorage.getItem('immerse01')?`<details><summary>旧版の記録</summary><button onclick="importLegacy()">引き継ぐ</button><button onclick="exportLegacy()">書き出す</button></details>`:''}</section><button class="wide" onclick="cloudLogout()">ログアウト</button><small>Immerse. 0.14.0</small>`;
+ $('app').innerHTML=`<h2>プロフィール</h2><section class="identity"><i>${esc((email[0]||'I').toUpperCase())}</i><div><b id="profileTitle">${esc(data.displayName||'学習プロフィール')}</b><small>${esc(email)}</small></div></section><button id="editProfile" class="wide" onclick="editProfile()">プロフィールを編集</button><small id="profileStatus" role="status"></small><div id="demandAdmin">${adminSession===cloudSession?adminButton:""}</div><section><h3>学習記録</h3><p>このブラウザに保存されています。</p><button onclick="exportData()">記録を書き出す</button>${localStorage.getItem('immerse01')?`<details><summary>旧版の記録</summary><button onclick="importLegacy()">引き継ぐ</button><button onclick="exportLegacy()">書き出す</button></details>`:''}</section><button class="wide" onclick="cloudLogout()">ログアウト</button><small>Immerse. 0.15.0</small>`;
 }
 const cloudBase='https://reibdjdkdvuilnyjkmtm.supabase.co', cloudKey='sb_publishable_5cxDb9dPSy8lsmeJGdjiAg_g7Ob29Ea';
 let retryAt=0,validUntil=0,loadingSession=null;let cloudSession=null,cloudMode=false,cloudUrls={},cloudMessage='未接続',cloudBusy=false;
-function cloudPanel(){return `<h2>ログイン</h2><small>Immerse. 0.14.0</small><section class="accountCard"><label>メールアドレス<input id="cloudEmail" type="email" autocomplete="email"></label><label>パスワード<input id="cloudPassword" type="password" autocomplete="current-password"></label><p id="cloudStatus" role="status">${cloudMessage==='未接続'?'':esc(cloudMessage)}</p><div class="row"><button onclick="cloudAuth(false)">ログイン</button><button onclick="cloudAuth(true)">新規登録</button></div></section><button class="wide" onclick="go('feed')">ゲストでフィードを見る</button>`}
+function cloudPanel(){return `<h2>ログイン</h2><small>Immerse. 0.15.0</small><section class="accountCard"><label>メールアドレス<input id="cloudEmail" type="email" autocomplete="email"></label><label>パスワード<input id="cloudPassword" type="password" autocomplete="current-password"></label><p id="cloudStatus" role="status">${cloudMessage==='未接続'?'':esc(cloudMessage)}</p><div class="row"><button onclick="cloudAuth(false)">ログイン</button><button onclick="cloudAuth(true)">新規登録</button></div></section><button class="wide" onclick="go('feed')">ゲストでフィードを見る</button>`}
 async function cloudRequest(path,body,method='GET'){let r=await fetch(cloudBase+path,{method,headers:{apikey:cloudKey,Authorization:'Bearer '+(cloudSession?.access_token||cloudKey),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.msg||j.message||j.error_description||('HTTP '+r.status));return j}
 function cloudStatus(t){cloudMessage=t;if($('cloudStatus'))$('cloudStatus').textContent=t}
 async function cloudAuth(signup){if(cloudBusy)return;let email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||password.length<8){cloudStatus('メールと8文字以上のパスワードを入力してください。');return}cloudBusy=true;cloudStatus('接続中…');try{let j=await cloudRequest(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password},'POST');if(j.access_token){cloudSession=j;data=readProgress('immerse-user-'+j.user.id);adminSession=null;save();checkAdmin(j);history=[];feedPosition=-1;filter='';playbackRate=Number(data.playbackRate)||1;cloudMessage='ログインしました。';prepareFeed();if(!data.displayName){page='welcome';render()}else{go('home')}}else cloudMessage='登録リクエスト完了。確認メールが届いた場合は認証後にログインしてください。'}catch(e){cloudMessage='接続エラー: '+e.message}finally{cloudBusy=false;if(page==='settings')render()}}
@@ -420,11 +420,58 @@ async function checkAdmin(session){
 }
 async function showDemand(){
  const session=cloudSession;if(!session||session!==adminSession)return;
- $('app').innerHTML='<h2>動画生成候補</h2><p>未収録の表現を希望人数順に表示します。</p><section id="demandList" role="status">読み込み中…</section><button onclick="showDemand()">更新</button> <button onclick="go(\'settings\')">プロフィールへ</button>';
+ $('app').innerHTML='<h2>動画生成候補</h2><p>未収録の表現を希望人数順に表示します。</p><button onclick="trialList()">試作一覧</button><section id="demandList" role="status">読み込み中…</section><button onclick="showDemand()">更新</button> <button onclick="go(\'settings\')">プロフィールへ</button>';
  const view=$('demandList');
  try{await flushDemand();const rows=await cloudRequest('/rest/v1/rpc/immerse_demand_summary',{},'POST');
- if(view.isConnected&&session===cloudSession)view.innerHTML=rows.map(r=>`<div class="line metricLine"><b>${esc(r.expression)}</b><span>${Number(r.people)}人</span></div>`).join('')||'生成待ちの表現はありません。';
+ if(view.isConnected&&session===cloudSession)view.innerHTML=rows.map(r=>`<div class="line metricLine"><b>${esc(r.expression)}</b><span>${Number(r.people)}人</span><button data-expression="${esc(r.expression)}" onclick="startTrial(this)">試作に選ぶ</button></div>`).join('')||'生成待ちの表現はありません。';
  }catch{if(view.isConnected)view.textContent='候補を取得できませんでした。ログイン状態とデータベース設定を確認してください。'}
+}
+
+
+const trialRPC=(name,args={})=>cloudRequest('/rest/v1/rpc/immerse_trial_'+name,args,'POST');
+const trialDialogue="A: Are they still playing music upstairs?\nB: Yeah. I can't put up with this noise anymore.";
+async function startTrial(button){
+ const session=cloudSession;button.disabled=true;
+ try{const id=await trialRPC('start',{phrase:button.dataset.expression});
+ if(button.isConnected&&session===cloudSession)await trialList(id)}
+ catch{if(button.isConnected){button.disabled=false;button.textContent='もう一度試す'}}
+}
+async function trialList(selected){
+ const session=cloudSession;if(!session||session!==adminSession)return;
+ $('app').innerHTML='<h2>動画の試作</h2><button onclick="showDemand()">候補へ戻る</button><section id="trials">読み込み中…</section>';
+ const panel=$('trials');
+ try{
+ const rows=await trialRPC('list');if(!panel.isConnected||cloudSession!==session)return;
+ panel.textContent='';
+ for(const row of rows){
+  const card=document.createElement('details');card.open=row.id===selected;
+  const path=row.id+'.mp4';
+  card.innerHTML=`<summary>${esc(row.expression)} · ${esc(row.review_state)}</summary>
+    ${row.expression==='put up with'?`<p>深夜のアパート。天井から響く音楽に、会話中の二人が顔を見合わせる。</p><p style="white-space:pre-line">${esc(trialDialogue)}</p>`:''}
+    <p>生成したMP4を Supabase Storage の immerse-trials に次の名前で保存してください。</p><code>${esc(path)}</code><p><button type="button">非公開で試写</button></p><div class="preview"></div><p role="status"></p>`;
+  panel.append(card);
+  const preview=card.querySelector('.preview'),status=card.querySelector('[role=status]');
+  card.querySelector('button').onclick=async()=>{
+   try{
+    const signed=await cloudRequest('/storage/v1/object/sign/immerse-trials/'+encodeURIComponent(path),{expiresIn:600},'POST');
+    if(!card.isConnected||session!==cloudSession)return;
+    const raw=signed.signedURL;if(typeof raw!=='string'||!raw)throw Error();
+    const url=new URL(raw.startsWith('/object/')?'/storage/v1'+raw:raw,cloudBase+'/storage/v1/');if(url.origin!==cloudBase)throw Error();
+    const video=document.createElement('video');video.controls=true;video.playsInline=true;video.style.width='100%';video.src=url.href;
+    const actions=document.createElement('div');preview.replaceChildren(video,actions);status.textContent='';
+    video.onerror=()=>{status.textContent='再生できません。形式を確認して、試写を押し直してください。'};
+    video.onloadedmetadata=()=>{actions.replaceChildren();for(const state of ['要修正','試写OK']){
+     const b=document.createElement('button');b.textContent=state;actions.append(b);
+     b.onclick=async()=>{for(const item of actions.children)item.disabled=true;
+      try{await trialRPC('review',{trial_id:row.id,decision:state});card.querySelector('summary').textContent=row.expression+' · '+state;status.textContent='判定を保存しました。'}
+      catch{status.textContent='保存できませんでした。再度ログインして確認してください。'}
+      finally{for(const item of actions.children)item.disabled=false}}
+    }};
+   }catch{status.textContent='動画を取得できません。MP4の登録先・ファイル名と管理者ログインを確認してください。'}
+  };
+ }
+ if(!rows.length)panel.textContent='まだ試作がありません。候補から表現を選んでください。';
+ }catch{if(panel.isConnected)panel.textContent='試作一覧を取得できません。追加SQLの実行と管理者ログインを確認してください。'}
 }
 
 try{render()}catch(e){document.getElementById("app").textContent="起動エラー: "+e.message}
