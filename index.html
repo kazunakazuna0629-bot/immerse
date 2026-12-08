@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" sizes="180x180" href="./icons/immerse-180.png"><meta name="apple-mobile-web-app-title" content="Immerse."><link rel="icon" type="image/png" sizes="32x32" href="./icons/immerse-32.png"><link rel="manifest" href="./manifest.webmanifest"><title>Immerse. — English in context</title><style>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" sizes="180x180" href="./icons/immerse-180.png"><meta name="apple-mobile-web-app-title" content="Immerse."><link rel="icon" type="image/png" sizes="32x32" href="./icons/immerse-32.png"><link rel="manifest" href="./manifest.webmanifest"><title>Immerse. — English in context</title><!-- Supabase JS 2.120.0, vendored from the official npm distribution; see SUPABASE-LICENSE.txt. --><script src="./supabase-auth-2.120.0.js"></script><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f3ed;color:#202c26;font:16px system-ui,sans-serif}main{max-width:540px;margin:auto;padding:24px 20px 110px}header{display:flex;justify-content:space-between;align-items:center}h1{font-size:34px;letter-spacing:-2px;margin:0}small,.muted{color:#64736a}h2{font-size:26px;letter-spacing:-.7px}button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid #d7ddd4;background:white;border-radius:14px;padding:13px;color:inherit}button.primary{background:#244e3b;color:white;border:0;width:100%;font-weight:700}button:focus-visible{outline:3px solid #d3a24c}section{background:white;border-radius:24px;padding:22px;margin:16px 0;box-shadow:0 4px 20px #20302009}.hero{background:#244e3b;color:#fff;min-height:150px;border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}.hero small{color:#d2e4d6}.emoji{font-size:42px} .english{font-size:25px;line-height:1.4;font-weight:650;margin:20px 0}.english mark{background:#e4efc9;color:inherit;border-radius:4px} .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;justify-content:center;padding:8px 4px max(12px,env(safe-area-inset-bottom));z-index:2}nav button{border:0;background:none;font-size:12px;max-width:135px;flex:1}nav b{display:block;font-size:22px}nav .active{color:#24734e;font-weight:bold}input,textarea,select{width:100%;padding:12px;border:1px solid #ccd5cc;border-radius:12px;background:white;margin:8px 0} .stat{font-size:34px;font-weight:700}.line{border-bottom:1px solid #eee;padding:12px 0}.pill{display:inline-block;background:#e4ebdf;border-radius:20px;padding:5px 10px;font-size:12px}p{line-height:1.6} .hidden{display:none}body{background:#f7f8f5}main{padding:20px 16px 115px}header{margin-bottom:4px}section{border:1px solid #e2e8e1;border-radius:20px;box-shadow:none;padding:18px}h3{margin:0 0 16px}h3 small{float:right;font-weight:400;font-size:12px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.tiles section{margin:0}.stat{color:#245a42}.bars{display:flex;justify-content:space-between;align-items:end;height:140px;gap:8px}.bars div{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;flex:1}.bars span{width:65%;max-width:28px;background:#39866a;border-radius:6px}.heat{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}.heat i{aspect-ratio:1;border-radius:4px}.wide{width:100%;margin-top:10px}#scene{background:#17231e;color:#fff;border:0}#scene .hero{background:linear-gradient(145deg,#41634f,#1c3026);min-height:190px}#scene .muted,#scene small{color:#b8c9bf}#scene button,#scene select{background:#293b32;color:white;border-color:#4a5e52}#scene .english{min-height:80px;font-size:24px;font-weight:500}nav button{padding:8px 2px}nav b{font-size:24px}button{min-height:44px}#scene .photoHero{padding:0;overflow:hidden;background:#101713;gap:8px} .photoHero img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.photoHero small,.photoHero .sceneContext{padding:0 14px}.photoHero .sceneContext{padding-bottom:14px}#scene .english{font-weight:400;border-bottom:1px solid #405047;padding-bottom:16px}.collectionHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.collectionHead h2{margin:0 0 5px}.addCircle{background:#244e3b;color:white;border:0;border-radius:50%;width:46px;height:46px;padding:0;font-size:25px}.collectionCard{padding:17px;margin:10px 0;border:1px solid #e0e5dc;border-radius:16px}.collectionCard .row{margin-top:12px}.collectionCard b{overflow-wrap:anywhere}.collectionCard p{overflow-wrap:anywhere} [hidden]{display:none!important} .feedTabs{display:flex;gap:5px;background:#17231e;padding:6px;border-radius:15px}.feedTabs button{flex:1;background:transparent;color:#aebfb5;border:0;padding:10px 4px;font-size:14px}.feedTabs .selected{background:#395b49;color:white;font-weight:700}#swipeZone{touch-action:none;user-select:none}#scene .hero{min-height:230px}#scene .english{font-size:27px;line-height:1.45;margin-bottom:8px}.swipeHint{font-size:12px;color:#b8c9bf;text-align:center;margin:10px 0 18px}button:disabled{opacity:.45} 
 .dialoguePanel{padding:0 14px;background:#111a17;color:#fff;border-radius:0 0 18px 18px}.dialogueLine{padding:15px 0;border-bottom:1px solid #ffffff22}.dialogueLine:last-child{border:0}.speaker{display:flex;align-items:center;justify-content:space-between;color:#a9c5b5;font-size:12px;letter-spacing:.1em}.speaker button{padding:5px 12px;background:#ffffff12;color:white;border:1px solid #ffffff33}.dialogueText{font-size:21px;line-height:1.45;margin:7px 0}.dialogueJP{color:#c6d0ca;font-size:14px}.hero .emoji{font-size:58px}
 .stage{position:relative;width:100%;max-width:400px;margin:auto}.stage svg{display:block;width:100%;border-radius:12px}.stage span{position:absolute;top:8px;right:12px;font-size:25px}#scene .dialogueLine{transition:background .2s,border-color .2s;border:1px solid transparent;border-radius:12px;padding:12px}#scene .dialogueLine.speaking{background:#314c3d;border-color:#8bb89a}#scene .dialogueLine.speaking .speaker span{color:#c7f0ce}#scene .photoHero img{aspect-ratio:4/3;object-fit:cover}#scene .hero{overflow:hidden}#scene input[type=range]{accent-color:#8bb89a;padding:0}#scene .dialogueText{line-height:1.55} .hero.videoHero{height:auto;aspect-ratio:9/16;max-height:65vh;background:#111}.videoHero video{width:100%;height:100%;object-fit:contain;display:block}.videoHero .sceneContext{pointer-events:none}
@@ -369,10 +369,92 @@ function queueRows(){return data.saved.filter(w=>!coverage(w).length).map(w=>({e
 }
 const cloudBase='https://reibdjdkdvuilnyjkmtm.supabase.co', cloudKey='sb_publishable_5cxDb9dPSy8lsmeJGdjiAg_g7Ob29Ea';
 let retryAt=0,validUntil=0,loadingSession=null;let cloudSession=null,cloudMode=false,cloudUrls={},cloudMessage='未接続',cloudBusy=false;
-function cloudPanel(){return `<h2>ログイン</h2><small>Immerse. 0.16.0</small><section class="accountCard"><label>メールアドレス<input id="cloudEmail" type="email" autocomplete="email"></label><label>パスワード<input id="cloudPassword" type="password" autocomplete="current-password"></label><p id="cloudStatus" role="status">${cloudMessage==='未接続'?'':esc(cloudMessage)}</p><div class="row"><button onclick="cloudAuth(false)">ログイン</button><button onclick="cloudAuth(true)">新規登録</button></div></section><button class="wide" onclick="go('feed')">ゲストでフィードを見る</button>`}
-async function cloudRequest(path,body,method='GET'){let r=await fetch(cloudBase+path,{method,headers:{apikey:cloudKey,Authorization:'Bearer '+(cloudSession?.access_token||cloudKey),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});let j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.msg||j.message||j.error_description||('HTTP '+r.status));return j}
+function cloudPanel(){if(!cloudAuthReady)return `<h2>ログイン</h2><p role="status">ログイン状態を確認しています…</p><button class="wide" onclick="go('feed')">ゲストでフィードを見る</button>`;return `<h2>ログイン</h2><small>Immerse. 0.16.0</small><section class="accountCard"><label>メールアドレス<input id="cloudEmail" type="email" autocomplete="email"></label><label>パスワード<input id="cloudPassword" type="password" autocomplete="current-password"></label><p id="cloudStatus" role="status">${cloudMessage==='未接続'?'':esc(cloudMessage)}</p><div class="row"><button onclick="cloudAuth(false)">ログイン</button><button onclick="cloudAuth(true)">新規登録</button></div></section><button class="wide" onclick="go('feed')">ゲストでフィードを見る</button>`}
+const browserAuthKey='immerse-reibdjdkdvuilnyjkmtm-session-v1';
+const browserAuthMemory=new Map();
+const browserAuthStorage={
+ getItem(key){if(browserAuthMemory.has(key))return browserAuthMemory.get(key);try{return localStorage.getItem(key)}catch{return null}},
+ setItem(key,value){try{localStorage.setItem(key,value);browserAuthMemory.delete(key)}catch{browserAuthMemory.set(key,value)}},
+ removeItem(key){browserAuthMemory.delete(key);try{localStorage.removeItem(key)}catch{}}
+};
+let immerseAuth=null,cloudAuthReady=false,cloudAuthEvent=0;
+function clearCloudView(message){
+ stopAudio();
+ if(page==='practice')clearPractice();
+ cloudSession=null;adminSession=null;clearReleasedFeed();validUntil=0;retryAt=0;loadingSession=null;
+ data=readProgress('immerse-guest-unused');history=[];feedPosition=-1;filter='';idx=50;playbackRate=1;
+ cloudMode=false;cloudUrls={};cloudMessage=message;
+ if(['welcome','practice','words','stats','feed'].includes(page))page='settings';
+ render();
+}
+function applyCloudSession(next,interactive=false){
+ if(!next?.access_token||!next.user?.id)return false;
+ if(cloudSession?.user?.id===next.user.id){
+  Object.assign(cloudSession,next);
+  return true;
+ }
+ if(cloudSession){stopAudio();if(page==='practice')clearPractice();page='home';}
+ clearReleasedFeed();
+ cloudSession={...next};adminSession=null;validUntil=0;retryAt=0;loadingSession=null;cloudMode=false;cloudUrls={};
+ data=readProgress('immerse-user-'+next.user.id);idx=50;history=[];feedPosition=-1;filter='';
+ playbackRate=Number(data.playbackRate)||1;cloudMessage='ログインしました。';
+ if(!data.displayName&&(interactive||page==='home'||page==='settings'))page='welcome';
+ else if(interactive||page==='settings')page='home';
+ render();
+ checkAdmin(cloudSession);prepareFeed();prepareReleasedFeed();
+ return true;
+}
+function startCloudAuth(){
+ try{
+  const client=window.supabase?.createClient(cloudBase,cloudKey,{
+   auth:{storageKey:browserAuthKey,storage:browserAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,flowType:'implicit'}
+  });
+  if(!client?.auth)throw Error('Missing auth client');
+  immerseAuth=client.auth;
+  immerseAuth.onAuthStateChange((event,session)=>{
+   // Supabase callbacks run under its auth lock; requests must happen after it is released.
+   const turn=++cloudAuthEvent;
+   setTimeout(()=>{
+    if(turn!==cloudAuthEvent)return;
+    cloudAuthReady=true;
+    if(cloudBusy)return;
+    if(session)applyCloudSession(session);
+    else if(cloudSession)clearCloudView(event==='SIGNED_OUT'?'ログアウトしました。':'ログイン状態を確認できませんでした。');
+    else if(page==='settings')render();
+   },0);
+  });
+ }catch{
+  cloudAuthReady=true;cloudMessage='ログイン機能を読み込めませんでした。ページを開き直してください。';
+  if(page==='settings')render();
+ }
+}
+async function cloudRequest(path,body,method='GET'){
+ const expected=cloudSession;
+ let token=cloudKey;
+ if(expected){
+  const {data:current,error}=await immerseAuth.getSession();
+  if(error)throw error;
+  const active=current?.session;
+  if(cloudSession!==expected||!active?.access_token||active.user?.id!==expected.user.id)throw Error('ログイン状態が変わりました。');
+  token=active.access_token;
+ }
+ const r=await fetch(cloudBase+path,{method,headers:{apikey:cloudKey,Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.msg||j.message||j.error_description||('HTTP '+r.status));return j;
+}
 function cloudStatus(t){cloudMessage=t;if($('cloudStatus'))$('cloudStatus').textContent=t}
-async function cloudAuth(signup){if(cloudBusy)return;let email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||password.length<8){cloudStatus('メールと8文字以上のパスワードを入力してください。');return}cloudBusy=true;cloudStatus('接続中…');try{let j=await cloudRequest(signup?'/auth/v1/signup?redirect_to='+encodeURIComponent('https://kazunakazuna0629-bot.github.io/immerse/index.html'):'/auth/v1/token?grant_type=password',{email,password},'POST');if(j.access_token){clearReleasedFeed();cloudSession=j;prepareReleasedFeed();data=readProgress('immerse-user-'+j.user.id);adminSession=null;save();checkAdmin(j);history=[];feedPosition=-1;filter='';playbackRate=Number(data.playbackRate)||1;cloudMessage='ログインしました。';prepareFeed();if(!data.displayName){page='welcome';render()}else{go('home')}}else cloudMessage='登録リクエスト完了。確認メールが届いた場合は認証後にログインしてください。'}catch(e){cloudMessage='接続エラー: '+e.message}finally{cloudBusy=false;if(page==='settings')render()}}
+async function cloudAuth(signup){
+ if(cloudBusy||!cloudAuthReady)return;
+ if(!immerseAuth){cloudStatus('ログイン機能を読み込めませんでした。ページを開き直してください。');return;}
+ const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+ if(!email||password.length<8){cloudStatus('メールと8文字以上のパスワードを入力してください。');return;}
+ cloudBusy=true;cloudStatus('接続中…');
+ try{
+  const result=signup?await immerseAuth.signUp({email,password,options:{emailRedirectTo:'https://kazunakazuna0629-bot.github.io/immerse/index.html'}}):await immerseAuth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(!applyCloudSession(result.data?.session,true))cloudMessage='登録リクエスト完了。確認メールが届いた場合は認証後にログインしてください。';
+ }catch(error){cloudMessage='接続エラー: '+error.message;}
+ finally{cloudBusy=false;if(page==='settings')render();}
+}
 async function prepareFeed(){
  const session=cloudSession;
  if(!session||loadingSession===session||Date.now()<retryAt||Date.now()<validUntil)return;
@@ -394,7 +476,26 @@ async function prepareFeed(){
  }catch{if(cloudSession===session){retryAt=Date.now()+60000;cloudMode=false;cloudUrls={}}}
  finally{if(loadingSession===session)loadingSession=null}
 }
-async function cloudLogout(){if(cloudBusy)return;cloudBusy=true;try{await cloudRequest('/auth/v1/logout',{},'POST')}catch{}finally{cloudSession=null;clearReleasedFeed();validUntil=0;retryAt=0;data=readProgress('immerse-guest-unused');history=[];feedPosition=-1;filter='';playbackRate=1;cloudMode=false;cloudUrls={};cloudBusy=false;cloudMessage='ログアウトしました。';if(page==='settings')render()}}
+async function cloudLogout(){
+ if(cloudBusy||!cloudSession)return;
+ const userId=cloudSession.user.id;
+ cloudBusy=true;let revoked=false;
+ try{const {error}=await immerseAuth.signOut({scope:'local'});revoked=!error;}catch{}
+ finally{
+  if(!revoked){
+   // An offline logout must still remove this browser's own saved session.
+   try{const record=JSON.parse(browserAuthStorage.getItem(browserAuthKey)||'null');
+    if(record?.user?.id===userId)browserAuthStorage.removeItem(browserAuthKey);
+   }catch{browserAuthStorage.removeItem(browserAuthKey);}
+  }
+  cloudAuthEvent++;cloudBusy=false;clearCloudView('ログアウトしました。');
+ }
+}
+window.addEventListener('storage',event=>{
+ if(event.key===browserAuthKey&&event.newValue===null&&!cloudBusy&&cloudSession){
+  cloudAuthEvent++;clearCloudView('ログアウトしました。');
+ }
+});
 function requireAccount(){
  if(cloudSession)return true;
  cloudMessage='この操作にはログインが必要です。';go('settings');return false;
@@ -651,6 +752,6 @@ async function trialList(selected){
  }catch{if(panel.isConnected)panel.textContent='試作一覧を取得できません。追加SQLの実行と管理者ログインを確認してください。'}
 }
 
-try{render()}catch(e){document.getElementById("app").textContent="起動エラー: "+e.message}
+try{render();startCloudAuth()}catch(e){document.getElementById("app").textContent="起動エラー: "+e.message}
 document.addEventListener('visibilitychange',()=>{let v=$('sampleVideo');if(v&&document.hidden)v.pause();});
 </script></html>
