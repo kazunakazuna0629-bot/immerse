@@ -1,0 +1,21 @@
+{
+  "name": "Immerse.",
+  "short_name": "Immerse.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#192d24",
+  "icons": [
+    {
+      "src": "./icons/immerse-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/immerse-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
