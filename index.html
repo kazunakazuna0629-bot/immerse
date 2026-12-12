@@ -788,13 +788,24 @@ async function checkAdmin(session){
  if(ok===true&&cloudSession===session){adminSession=session;if($('demandAdmin'))$('demandAdmin').innerHTML=adminButton}}
  catch{}
 }
+// Candidate matching is display-only: never rewrite saved phrases or request counts.
+function demandCandidateKey(value){
+ return typeof value==='string'?value.normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[~〜]/g,' ').trim().replace(/[.!?,;:]+$/,'').trim().replace(/\s+/g,' '):'';
+}
+function filterDemandCandidates(requests,trials,catalog){
+ if(!Array.isArray(requests)||!Array.isArray(trials))throw Error('Invalid candidate data');
+ const covered=new Set([...trials.map(row=>row?.expression),...catalog.filter(scene=>scene?.video).map(scene=>scene.word)].map(demandCandidateKey).filter(Boolean));
+ return requests.filter(row=>{const key=demandCandidateKey(row?.expression);return key&&!covered.has(key)});
+}
 async function showDemand(){
  const session=cloudSession;if(!session||session!==adminSession)return;
- $('app').innerHTML='<h2>動画生成候補</h2><p>未収録の表現を希望人数順に表示します。</p><button onclick="trialList()">試作一覧</button><section id="demandList" role="status">読み込み中…</section><button onclick="showDemand()">更新</button> <button onclick="go(\'settings\')">プロフィールへ</button>';
+ $('app').innerHTML='<h2>動画生成候補</h2><p>動画がなく、まだ試作に入っていない表現を希望人数順に表示します。</p><button onclick="trialList()">試作一覧</button><section id="demandList" role="status">読み込み中…</section><button onclick="showDemand()">更新</button> <button onclick="go(\'settings\')">プロフィールへ</button>';
  const view=$('demandList');
+ let trials=null;
  try{
   const rows=await trialRPC('release_list_v2');
-  if(Array.isArray(rows)&&view.isConnected&&session===cloudSession){
+  if(Array.isArray(rows))trials=rows;
+  if(trials&&view.isConnected&&session===cloudSession){
    const form=document.createElement('form'),label=document.createElement('label'),input=document.createElement('input');
    label.textContent='表現を直接追加';input.maxLength=120;input.required=true;input.lang='en';input.placeholder='例: can i get';label.append(input);
    const b=document.createElement('button');b.type='submit';b.textContent='非公開の試作を追加';
@@ -808,8 +819,18 @@ async function showDemand(){
    };
   }
  }catch{/* Existing deployments only support demand-based candidates. */}
- try{await flushDemand();const rows=await cloudRequest('/rest/v1/rpc/immerse_demand_summary',{},'POST');
- if(view.isConnected&&session===cloudSession)view.innerHTML=rows.map(r=>`<div class="line metricLine"><b>${esc(r.expression)}</b><span>${Number(r.people)}人</span><button data-expression="${esc(r.expression)}" onclick="startTrial(this)">試作に選ぶ</button></div>`).join('')||'生成待ちの表現はありません。';
+ try{
+  // Older deployments still expose the trial list, even without manual creation.
+  if(!trials){
+   try{trials=await trialRPC('release_list')}catch{trials=await trialRPC('list')}
+  }
+  if(!view.isConnected||session!==cloudSession)return;
+  if(!Array.isArray(trials))throw Error('Invalid trial list');
+  await flushDemand();
+  if(!view.isConnected||session!==cloudSession)return;
+  const requests=await cloudRequest('/rest/v1/rpc/immerse_demand_summary',{},'POST');
+  const rows=filterDemandCandidates(requests,trials,scenes);
+  if(view.isConnected&&session===cloudSession)view.innerHTML=rows.map(r=>`<div class="line metricLine"><b>${esc(r.expression)}</b><span>${Number(r.people)}人</span><button data-expression="${esc(r.expression)}" onclick="startTrial(this)">試作に選ぶ</button></div>`).join('')||'生成待ちの表現はありません。';
  }catch{if(view.isConnected)view.textContent='候補を取得できませんでした。ログイン状態とデータベース設定を確認してください。'}
 }
 
