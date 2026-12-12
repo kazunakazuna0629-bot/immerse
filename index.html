@@ -40,6 +40,23 @@ body{background:#f6f5f0;color:#17231d}main{max-width:540px;padding:18px 16px 100
 .feedSheetGrab span{display:block;background:#bac9bf;width:36px;height:4px;border-radius:99px}
 .feedSheetTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
 .feedSheetTitle h3{margin:0;color:#fff}.feedSheetTitle button{min-height:44px}
+
+.reviewEntry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;background:#e9f1eb;color:#173d2e;border-color:#ccdcd0;min-height:64px}
+.reviewEntry strong{font-size:17px}.reviewEntry small{color:inherit;margin:0}
+.reviewCard .reviewPhrase{font-size:clamp(24px,7vw,40px);line-height:1.22;overflow-wrap:anywhere;margin:14px 0}
+.reviewCard .reviewMeaning{overflow-wrap:anywhere;line-height:1.6}
+.reviewCard h2:focus,.reviewCard .reviewMeaning:focus{outline:none}
+.reviewCard .reviewMedia{width:min(100%,240px,29vh);width:min(100%,240px,29dvh);aspect-ratio:9/16;margin:14px auto 0;position:relative;overflow:hidden;border-radius:16px;background:#14241d}
+.reviewCard .reviewScene,.reviewPlayer{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.reviewCard .reviewScene{display:block;padding:0;border:0;border-radius:inherit;overflow:hidden;background:#14241d;color:white;text-align:center}
+.reviewCard .reviewScene[hidden],.reviewPlayer[hidden]{display:none}
+.reviewScene img,.reviewScene .letter{width:100%;height:100%;object-fit:cover;display:grid;place-items:center;background:#14241d;color:#e4eee7;font-size:28px}
+.reviewPlayLabel{position:absolute;bottom:0;left:0;right:0;padding:25px 5px 13px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-weight:700;font-size:12px}
+.reviewCard .reviewPlayer video{display:block;width:100%;height:100%;object-fit:contain;background:#14241d}
+.reviewCard .reviewMediaClose{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:50%;padding:0;height:44px;width:44px;font-size:24px}
+.reviewActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.reviewCard button{min-height:44px}
+.reviewCard .reviewBack{margin-top:12px}
 </style><div id="launchScreen" aria-hidden="true"><img class="launchCafeArt" src="./immerse-launch-cafe.webp" alt="" width="1024" height="1024" fetchpriority="high" onerror="this.closest('#launchScreen').remove()"></div><script>document.getElementById('launchScreen').addEventListener('animationend',function(){this.remove()},{once:true});</script><main><header><h1>Immerse<span style="color:#568665">.</span></h1><small> <button class="account" onclick="go('settings')">プロフィール</button></small></header><p class="muted">Don't memorize words. Experience them.</p><div id="app"><section><h2>ブラウザで開いてください</h2><p>この画面が消えない場合、ファイルプレビューではアプリの実行ができません。Webサーバーで公開し、Safariなどからアクセスしてください。</p></section></div></main><nav id="nav"></nav><script>
 const raw=[
 ['unless','〜しない限り',['🏠|友達との外出|I won’t go unless you come with me.|一緒に来ないなら行かないよ。','🏋️|トレーニング|You won’t get stronger unless you train regularly.|定期的に鍛えないと強くならないよ。','💼|会議|We can’t start unless everyone agrees.|全員が同意しないと始められない。','☔|週末の予定|We’ll go hiking unless it rains.|雨が降らなければハイキングに行くよ。','🍳|料理|Don’t open the oven unless you need to.|必要がない限りオーブンを開けないで。']],
@@ -265,7 +282,7 @@ function bindFeedSheet(signal){
  },{signal});
 }
 function toggleSavedInline(b){if(!requireAccount())return;let w=scenes[idx].word;data.saved=data.saved.includes(w)?data.saved.filter(x=>x!==w):[...data.saved,w];save();b.innerHTML=`<b>${data.saved.includes(w)?'▣':'⚐'}</b>保存`}function rateInline(v,b){if(!requireAccount())return;data.ratings[idx]=v;save();b.textContent=v==='easy'?'✓ 理解できた':'✓ まだ難しい'}
-function render(){if(page!=='feed'){feedBindings?.abort();++feedPlayTicket;}if(page!=='words')collectionThumbObserver?.disconnect();document.body.dataset.page=page;let s=scenes[idx];document.body.classList.toggle('feedScreen',page==='feed');$('nav').innerHTML=[['home','ホーム'],['feed','フィード'],['words','コレクション'],['stats','進捗'],['settings','プロフィール']].map(([p,t])=>`<button class="${page===p?'active':''}" onclick="go('${p}')">${navIcon(p)}${t}</button>`).join('');if(page==='welcome'){editProfile(true)}else if(page==='home'){home()}else if(page==='settings'){settings()}else if(page==='feed'){renderImmersive(s)}else if(page==='words'){$('app').innerHTML=`<div class="collectionHead"><div><h2>My Collection</h2><small>${data.saved.length} 表現を保存中</small></div><button id="collectionSaveEntry" class="saveEntry" onclick="toggleAdd()" aria-expanded="false" aria-controls="addForm"><span aria-hidden="true">＋</span>英語を保存</button></div><p id="collectionNotice" class="collectionNotice" role="status" tabindex="-1">${esc(collectionNotice)}</p><section id="addForm" hidden><h3>新しい表現</h3><label>英語の単語・熟語・英文<input id="newWord" maxlength="240" placeholder="e.g. put up with" lang="en" autocapitalize="none" oninput="queueTranslation()"></label><label>日本語訳（自動）<div id="translation" role="status" style="padding:14px;background:#eef2ed;border-radius:12px;min-height:52px">英語を入力すると表示されます。</div></label><button onclick="translateWord()" type="button">翻訳を取得</button><p class="muted">未収録の表現は外部翻訳サービス MyMemory に英語を送信します。個人情報は入力しないでください。</p><button id="saveWord" class="primary" onclick="addWord()" disabled>保存する</button><p id="addError" role="status"></p></section><input id="search" placeholder="表現を検索" oninput="wordList(this.value)"><div class="segments" id="phraseTabs">${[['all','すべて'],['saved','保存済み'],['understood','理解できた']].map(([m,t])=>`<button data-mode="${m}" onclick="setCollection('${m}')">${t}</button>`).join('')}</div><div id="wordlist"></div>`;wordList('')}else if(page==='practice'){$('app').innerHTML=`<h2>Practice</h2><section><small>使ってみる表現</small><select id="practiceWord" onchange="promptScene()">${raw.map(r=>`<option>${r[0]}</option>`).join('')}</select><p id="prompt"></p><div class="row"><button onclick="practiceHint()">ヒント</button><button onclick="skipPractice()">スキップ</button></div><p id="practiceHint"></p><button id="mic" class="wide" onclick="recordPractice()">音声で練習（30秒）</button><p id="micStatus" role="status"></p><audio id="practiceAudio" controls hidden></audio><textarea id="answer" rows="4" placeholder="英語で自分の言葉を書いてみよう"></textarea><button class="primary" onclick="recordUse()">使用記録を保存</button><p class="muted">正誤判定はありません。声に出してから書くのもおすすめ。</p></section><section><h3>過去の使用記録</h3>${data.uses.slice(-10).reverse().map(u=>`<div class="line"><small>${esc(u.word)}</small><p>${esc(u.text)}</p></div>`).join('')||'まだ記録がありません'}</section>`;$ ('practiceWord').value=scenes[idx].word;promptScene()}else{progressView()}}let collectionMode='all',collectionNotice='';
+function render(){if(page!=='feed'){feedBindings?.abort();++feedPlayTicket;}if(page!=='words')collectionThumbObserver?.disconnect();document.body.dataset.page=page;let s=scenes[idx];document.body.classList.toggle('feedScreen',page==='feed');$('nav').innerHTML=[['home','ホーム'],['feed','フィード'],['words','コレクション'],['stats','進捗'],['settings','プロフィール']].map(([p,t])=>`<button class="${page===p?'active':''}" onclick="go('${p}')">${navIcon(p)}${t}</button>`).join('');if(page==='welcome'){editProfile(true)}else if(page==='home'){home();reviewHome()}else if(page==='review'){renderReview()}else if(page==='settings'){settings()}else if(page==='feed'){renderImmersive(s)}else if(page==='words'){$('app').innerHTML=`<div class="collectionHead"><div><h2>My Collection</h2><small>${data.saved.length} 表現を保存中</small></div><button id="collectionSaveEntry" class="saveEntry" onclick="toggleAdd()" aria-expanded="false" aria-controls="addForm"><span aria-hidden="true">＋</span>英語を保存</button></div><p id="collectionNotice" class="collectionNotice" role="status" tabindex="-1">${esc(collectionNotice)}</p><section id="addForm" hidden><h3>新しい表現</h3><label>英語の単語・熟語・英文<input id="newWord" maxlength="240" placeholder="e.g. put up with" lang="en" autocapitalize="none" oninput="queueTranslation()"></label><label>日本語訳（自動）<div id="translation" role="status" style="padding:14px;background:#eef2ed;border-radius:12px;min-height:52px">英語を入力すると表示されます。</div></label><button onclick="translateWord()" type="button">翻訳を取得</button><p class="muted">未収録の表現は外部翻訳サービス MyMemory に英語を送信します。個人情報は入力しないでください。</p><button id="saveWord" class="primary" onclick="addWord()" disabled>保存する</button><p id="addError" role="status"></p></section><input id="search" placeholder="表現を検索" oninput="wordList(this.value)"><div class="segments" id="phraseTabs">${[['all','すべて'],['saved','保存済み'],['understood','理解できた']].map(([m,t])=>`<button data-mode="${m}" onclick="setCollection('${m}')">${t}</button>`).join('')}</div><div id="wordlist"></div>`;wordList('')}else if(page==='practice'){$('app').innerHTML=`<h2>Practice</h2><section><small>使ってみる表現</small><select id="practiceWord" onchange="promptScene()">${raw.map(r=>`<option>${r[0]}</option>`).join('')}</select><p id="prompt"></p><div class="row"><button onclick="practiceHint()">ヒント</button><button onclick="skipPractice()">スキップ</button></div><p id="practiceHint"></p><button id="mic" class="wide" onclick="recordPractice()">音声で練習（30秒）</button><p id="micStatus" role="status"></p><audio id="practiceAudio" controls hidden></audio><textarea id="answer" rows="4" placeholder="英語で自分の言葉を書いてみよう"></textarea><button class="primary" onclick="recordUse()">使用記録を保存</button><p class="muted">正誤判定はありません。声に出してから書くのもおすすめ。</p></section><section><h3>過去の使用記録</h3>${data.uses.slice(-10).reverse().map(u=>`<div class="line"><small>${esc(u.word)}</small><p>${esc(u.text)}</p></div>`).join('')||'まだ記録がありません'}</section>`;$ ('practiceWord').value=scenes[idx].word;promptScene()}else{progressView()}}let collectionMode='all',collectionNotice='';
 function openAdd(prefill=''){
  const form=$('addForm'),input=$('newWord');
  if(!form||!input)return;
@@ -615,7 +632,7 @@ function clearCloudView(message){
  cloudSession=null;adminSession=null;clearReleasedFeed();validUntil=0;retryAt=0;loadingSession=null;
  data=readProgress('immerse-guest-unused');history=[];feedPosition=-1;filter='';idx=50;playbackRate=1;
  cloudMode=false;cloudUrls={};cloudMessage=message;
- if(['welcome','practice','words','stats','feed'].includes(page))page='settings';
+ if(['welcome','practice','words','stats','feed','review'].includes(page))page='settings';
  render();
 }
 function applyCloudSession(next,interactive=false){
@@ -1098,6 +1115,118 @@ async function trialList(selected){
  }
  if(!rows.length)panel.textContent='まだ試作がありません。候補から表現を選んでください。';
  }catch{if(panel.isConnected)panel.textContent='試作一覧を取得できません。追加SQLの実行と管理者ログインを確認してください。'}
+}
+
+// Review history uses the same browser key as the original preview; original saved expressions are the source of cards.
+const reviewSteps=[1,3,7,14,30,60],reviewNewLimit=5;
+let reviewRun=null;
+function reviewDateAfter(days,now=new Date()){
+ const d=new Date(now);d.setDate(d.getDate()+days);return dayKey(d);
+}
+function reviewStorage(){
+ const id=cloudSession?.user?.id;
+ return id?'immerse-review-preview-v1:'+id:'';
+}
+function readReview(){
+ const key=reviewStorage();if(!key)return {};
+ const value=JSON.parse(localStorage.getItem(key)||'{}');
+ if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid review history');
+ return value;
+}
+function reviewQueue(records,today){
+ const seen=new Set(),due=[],fresh=[];
+ for(const word of data.saved){
+  if(typeof word!=='string')continue;
+  const key=norm(word);
+  if(!key||seen.has(key))continue;
+  seen.add(key);
+  const row=Object.hasOwn(records,key)?records[key]:null;
+  if(!row)fresh.push({key,word});
+  else if(row.due<=today)due.push({key,word,due:row.due});
+ }
+ const used=Object.values(records).filter(r=>r?.first===today).length;
+ return [...due.sort((a,b)=>a.due.localeCompare(b.due)),...fresh.slice(0,Math.max(0,reviewNewLimit-used))];
+}
+function reviewHome(){
+ if(!cloudSession)return;
+ const app=$('app');
+ let count;try{count=reviewQueue(readReview(),dayKey()).length}catch{}
+ const entry=`<section><button id="reviewEntry" class="reviewEntry" type="button" onclick="startReview()"><strong>今日の復習</strong><small>${count===undefined?'復習を開く':count+'枚 ›'}</small></button></section>`;
+ (app.querySelector('.saveEntryCard')||app.querySelector('.hello')).insertAdjacentHTML('afterend',entry);
+}
+function startReview(){
+ if(!requireAccount())return;
+ reviewRun=null;
+ try{
+  const today=dayKey(),queue=reviewQueue(readReview(),today);
+  reviewRun={account:reviewStorage(),today,queue,total:queue.length,completed:0,revealed:false};
+ }catch{}
+ go('review');
+ prepareReleasedFeed();
+}
+function reviewContent(word){
+ const same=w=>typeof w==='string'&&norm(w)===norm(word);
+ const matches=coverage(word);
+ const scene=matches.find(s=>same(s.word))||matches[0];
+ const exact=scene&&same(scene.word);
+ const meaning=data.custom.find(x=>same(x.word))?.translation||raw.find(r=>same(r[0]))?.[1]||(exact?scene.meaning:'')|| (Object.hasOwn(offlineWords,norm(word))?offlineWords[norm(word)]:'');
+ return {scene,meaning};
+}
+function renderReview(){
+ const run=reviewRun,app=$('app'),shell=html=>{app.innerHTML='<section class="reviewCard">'+html+'</section>'};
+ const back='<button class="reviewBack" type="button" onclick="go(\'home\')">ホームへ戻る</button>';
+ if(!cloudSession||run?.account!==reviewStorage()){
+  shell('<h2>今日の復習</h2><p>復習を開けませんでした。ログインやブラウザの保存設定を確認してください。</p>'+back);return;
+ }
+ const card=run.queue[0];
+ if(!card){
+  shell(`<h2 id="reviewFocus" tabindex="-1">${run.completed?'今日の復習、おつかれさま！':'今日の復習'}</h2><p>${run.completed?run.completed+'枚を復習しました。':data.saved.length?'今すぐ復習するカードはありません。':'英語を保存すると、ここに復習カードが出ます。'}</p>${!data.saved.length?'<button class="primary" type="button" onclick="addFromHome()">英語を保存</button>':''}${back}`);
+  $('reviewFocus').focus({preventScroll:true});return;
+ }
+ const {scene,meaning}=run.revealed?reviewContent(card.word):{};
+ shell(`<small>今日の復習 · ${run.completed+1} / ${run.total}</small>
+  <h2 class="reviewPhrase" id="reviewFocus" lang="en" tabindex="-1">${esc(card.word)}</h2>
+  ${run.revealed?`<div class="reviewMeaning" id="reviewMeaning" tabindex="-1">${esc(meaning||'日本語訳はまだありません。')}</div>
+   ${scene?`<div class="reviewMedia"><button class="reviewScene" type="button" id="reviewScene" aria-expanded="false">${collectionThumbnail(scene)}<span class="reviewPlayLabel">▶ 場面をもう一度見る</span></button><div id="reviewPlayer" class="reviewPlayer" hidden></div></div>`:'<p class="muted">関連する動画はまだありません。</p>'}
+   <div class="reviewActions"><button type="button" onclick="gradeReview(false)">忘れた</button><button class="primary" type="button" onclick="gradeReview(true)">思い出した</button></div>`:
+  '<p class="muted">意味や、使われていた場面を思い出そう。</p><button class="primary" type="button" onclick="revealReview()">答えを見る</button>'}
+  <p id="reviewError" role="status"></p>${back}`);
+ if(scene){
+  loadCollectionThumbs(app);
+  $('reviewScene').onclick=()=>{
+   const slot=$('reviewPlayer'),button=$('reviewScene');
+   const close=()=>{slot.replaceChildren();slot.hidden=true;button.hidden=false;button.setAttribute('aria-expanded','false');button.focus({preventScroll:true});};
+   const src=videoSource(scene.id);
+   if(!src){$('reviewError').textContent='動画が読み込めません。';return;}
+   const video=document.createElement('video');
+   video.src=src;video.controls=true;video.playsInline=true;video.preload='metadata';
+   const exit=document.createElement('button');
+   exit.type='button';exit.className='reviewMediaClose';exit.textContent='×';exit.setAttribute('aria-label','動画を閉じる');exit.onclick=close;
+   video.addEventListener('error',()=>{if(slot.isConnected){close();$('reviewError').textContent='動画を再生できませんでした。';}});
+   slot.replaceChildren(video,exit);slot.hidden=false;button.hidden=true;
+   button.setAttribute('aria-expanded','true');exit.focus({preventScroll:true});video.play().catch(()=>{});
+  };
+ }
+ (run.revealed?$('reviewMeaning'):$('reviewFocus')).focus({preventScroll:true});
+}
+function revealReview(){
+ if(!reviewRun||reviewRun.account!==reviewStorage()||!reviewRun.queue.length)return;
+ reviewRun.revealed=true;renderReview();
+}
+function gradeReview(remembered){
+ const run=reviewRun,card=run?.queue[0],key=reviewStorage();
+ if(!card||!run.revealed||!key||run.account!==key)return;
+ try{
+  if(run.today!==dayKey()){startReview();return;}
+  if(data.saved.some(w=>typeof w==='string'&&norm(w)===card.key)){
+   const records=readReview(),previous=Object.hasOwn(records,card.key)?records[card.key]:null;
+   const old=Number.isInteger(previous?.level)?previous.level:-1;
+   const level=remembered?Math.min(Math.max(old+1,0),reviewSteps.length-1):-1;
+   Object.defineProperty(records,card.key,{value:{level,first:previous?.first||run.today,due:reviewDateAfter(level<0?1:reviewSteps[level])},enumerable:true,configurable:true});
+   localStorage.setItem(key,JSON.stringify(records));
+  }
+ }catch{$('reviewError').textContent='復習結果を保存できませんでした。もう一度お試しください。';return;}
+ run.queue.shift();run.completed++;run.revealed=false;renderReview();
 }
 
 try{render();startCloudAuth()}catch(e){document.getElementById("app").textContent="起動エラー: "+e.message}
