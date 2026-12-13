@@ -58,6 +58,9 @@ body{background:#f6f5f0;color:#17231d}main{max-width:540px;padding:18px 16px 100
 .reviewCard button{min-height:44px}
 .reviewCard .reviewBack{margin-top:12px}
 .collectionRecBar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 6px 10px;color:#5e6c63}.collectionRecBar button{min-height:44px;white-space:nowrap}.collectionRecBar button[disabled]{opacity:.5} #phraseTabs button{min-width:0;white-space:normal}#phraseTabs .recommendTabLine{display:block;white-space:nowrap;line-height:1.2}
+#nav[data-tab-slide="on"]{touch-action:pan-y pinch-zoom;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#nav[data-tab-slide="on"] button[data-press-preview]{background:#dce8de;color:#214735;border-radius:99px;box-shadow:inset 0 0 0 1px #bdd6c6}
+body.feedScreen #nav[data-tab-slide="on"] button[data-press-preview]{background:#244e3b;color:#daf7e6;box-shadow:inset 0 0 0 1px #5f9979}
 </style><div id="launchScreen" aria-hidden="true"><img class="launchCafeArt" src="./immerse-launch-cafe.webp" alt="" width="1024" height="1024" fetchpriority="high" onerror="this.closest('#launchScreen').remove()"></div><script>document.getElementById('launchScreen').addEventListener('animationend',function(){this.remove()},{once:true});</script><main><header><h1>Immerse<span style="color:#568665">.</span></h1><small> <button class="account" onclick="go('settings')">プロフィール</button></small></header><p class="muted">Don't memorize words. Experience them.</p><div id="app"><section><h2>ブラウザで開いてください</h2><p>この画面が消えない場合、ファイルプレビューではアプリの実行ができません。Webサーバーで公開し、Safariなどからアクセスしてください。</p></section></div></main><nav id="nav"></nav><script>
 const raw=[
 ['unless','〜しない限り',['🏠|友達との外出|I won’t go unless you come with me.|一緒に来ないなら行かないよ。','🏋️|トレーニング|You won’t get stronger unless you train regularly.|定期的に鍛えないと強くならないよ。','💼|会議|We can’t start unless everyone agrees.|全員が同意しないと始められない。','☔|週末の予定|We’ll go hiking unless it rains.|雨が降らなければハイキングに行くよ。','🍳|料理|Don’t open the oven unless you need to.|必要がない限りオーブンを開けないで。']],
@@ -283,7 +286,7 @@ function bindFeedSheet(signal){
  },{signal});
 }
 function toggleSavedInline(b){if(!requireAccount())return;let w=scenes[idx].word;data.saved=data.saved.includes(w)?data.saved.filter(x=>x!==w):[...data.saved,w];save();b.innerHTML=`<b>${data.saved.includes(w)?'▣':'⚐'}</b>保存`}function rateInline(v,b){if(!requireAccount())return;data.ratings[idx]=v;save();b.textContent=v==='easy'?'✓ 理解できた':'✓ まだ難しい'}
-function render(){if(page!=='feed'){feedBindings?.abort();++feedPlayTicket;}if(page!=='words')collectionThumbObserver?.disconnect();document.body.dataset.page=page;let s=scenes[idx];document.body.classList.toggle('feedScreen',page==='feed');$('nav').innerHTML=[['home','ホーム'],['feed','フィード'],['words','コレクション'],['stats','進捗'],['settings','プロフィール']].map(([p,t])=>`<button class="${page===p?'active':''}" onclick="go('${p}')">${navIcon(p)}${t}</button>`).join('');if(page==='welcome'){editProfile(true)}else if(page==='home'){home();reviewHome()}else if(page==='review'){renderReview()}else if(page==='settings'){settings()}else if(page==='feed'){renderImmersive(s)}else if(page==='words'){$('app').innerHTML=`<div class="collectionHead"><div><h2>My Collection</h2><small>${data.saved.length} 表現を保存中</small></div><button id="collectionSaveEntry" class="saveEntry" onclick="toggleAdd()" aria-expanded="false" aria-controls="addForm"><span aria-hidden="true">＋</span>英語を保存</button></div><p id="collectionNotice" class="collectionNotice" role="status" tabindex="-1">${esc(collectionNotice)}</p><section id="addForm" hidden><h3>新しい表現</h3><label>英語の単語・熟語・英文<input id="newWord" maxlength="240" placeholder="e.g. put up with" lang="en" autocapitalize="none" oninput="queueTranslation()"></label><label>日本語訳（自動）<div id="translation" role="status" style="padding:14px;background:#eef2ed;border-radius:12px;min-height:52px">英語を入力すると表示されます。</div></label><button onclick="translateWord()" type="button">翻訳を取得</button><p class="muted">未収録の表現は外部翻訳サービス MyMemory に英語を送信します。個人情報は入力しないでください。</p><button id="saveWord" class="primary" onclick="addWord()" disabled>保存する</button><p id="addError" role="status"></p></section><input id="search" placeholder="表現を検索" oninput="wordList(this.value)"><div class="segments" id="phraseTabs">${[['recommended','今日のおすすめ'],['saved','保存済み'],['understood','理解できた']].map(([m,t])=>`<button data-mode="${m}" onclick="setCollection('${m}')"${m==='recommended'?' aria-label="今日のおすすめ"':''}>${m==='recommended'?'<span class="recommendTabLine">今日の</span><span class="recommendTabLine">おすすめ</span>':t}</button>`).join('')}</div><div id="wordlist"></div>`;wordList('')}else if(page==='practice'){$('app').innerHTML=`<h2>Practice</h2><section><small>使ってみる表現</small><select id="practiceWord" onchange="promptScene()">${raw.map(r=>`<option>${r[0]}</option>`).join('')}</select><p id="prompt"></p><div class="row"><button onclick="practiceHint()">ヒント</button><button onclick="skipPractice()">スキップ</button></div><p id="practiceHint"></p><button id="mic" class="wide" onclick="recordPractice()">音声で練習（30秒）</button><p id="micStatus" role="status"></p><audio id="practiceAudio" controls hidden></audio><textarea id="answer" rows="4" placeholder="英語で自分の言葉を書いてみよう"></textarea><button class="primary" onclick="recordUse()">使用記録を保存</button><p class="muted">正誤判定はありません。声に出してから書くのもおすすめ。</p></section><section><h3>過去の使用記録</h3>${data.uses.slice(-10).reverse().map(u=>`<div class="line"><small>${esc(u.word)}</small><p>${esc(u.text)}</p></div>`).join('')||'まだ記録がありません'}</section>`;$ ('practiceWord').value=scenes[idx].word;promptScene()}else{progressView()}}let collectionMode='recommended',collectionNotice='';
+function render(){if(page!=='feed'){feedBindings?.abort();++feedPlayTicket;}if(page!=='words')collectionThumbObserver?.disconnect();document.body.dataset.page=page;let s=scenes[idx];document.body.classList.toggle('feedScreen',page==='feed');$('nav').innerHTML=[['home','ホーム'],['feed','フィード'],['words','コレクション'],['stats','進捗'],['settings','プロフィール']].map(([p,t])=>`<button class="${page===p?'active':''}" data-nav-page="${p}" onclick="go('${p}')">${navIcon(p)}${t}</button>`).join('');if(page==='welcome'){editProfile(true)}else if(page==='home'){home();reviewHome()}else if(page==='review'){renderReview()}else if(page==='settings'){settings()}else if(page==='feed'){renderImmersive(s)}else if(page==='words'){$('app').innerHTML=`<div class="collectionHead"><div><h2>My Collection</h2><small>${data.saved.length} 表現を保存中</small></div><button id="collectionSaveEntry" class="saveEntry" onclick="toggleAdd()" aria-expanded="false" aria-controls="addForm"><span aria-hidden="true">＋</span>英語を保存</button></div><p id="collectionNotice" class="collectionNotice" role="status" tabindex="-1">${esc(collectionNotice)}</p><section id="addForm" hidden><h3>新しい表現</h3><label>英語の単語・熟語・英文<input id="newWord" maxlength="240" placeholder="e.g. put up with" lang="en" autocapitalize="none" oninput="queueTranslation()"></label><label>日本語訳（自動）<div id="translation" role="status" style="padding:14px;background:#eef2ed;border-radius:12px;min-height:52px">英語を入力すると表示されます。</div></label><button onclick="translateWord()" type="button">翻訳を取得</button><p class="muted">未収録の表現は外部翻訳サービス MyMemory に英語を送信します。個人情報は入力しないでください。</p><button id="saveWord" class="primary" onclick="addWord()" disabled>保存する</button><p id="addError" role="status"></p></section><input id="search" placeholder="表現を検索" oninput="wordList(this.value)"><div class="segments" id="phraseTabs">${[['recommended','今日のおすすめ'],['saved','保存済み'],['understood','理解できた']].map(([m,t])=>`<button data-mode="${m}" onclick="setCollection('${m}')"${m==='recommended'?' aria-label="今日のおすすめ"':''}>${m==='recommended'?'<span class="recommendTabLine">今日の</span><span class="recommendTabLine">おすすめ</span>':t}</button>`).join('')}</div><div id="wordlist"></div>`;wordList('')}else if(page==='practice'){$('app').innerHTML=`<h2>Practice</h2><section><small>使ってみる表現</small><select id="practiceWord" onchange="promptScene()">${raw.map(r=>`<option>${r[0]}</option>`).join('')}</select><p id="prompt"></p><div class="row"><button onclick="practiceHint()">ヒント</button><button onclick="skipPractice()">スキップ</button></div><p id="practiceHint"></p><button id="mic" class="wide" onclick="recordPractice()">音声で練習（30秒）</button><p id="micStatus" role="status"></p><audio id="practiceAudio" controls hidden></audio><textarea id="answer" rows="4" placeholder="英語で自分の言葉を書いてみよう"></textarea><button class="primary" onclick="recordUse()">使用記録を保存</button><p class="muted">正誤判定はありません。声に出してから書くのもおすすめ。</p></section><section><h3>過去の使用記録</h3>${data.uses.slice(-10).reverse().map(u=>`<div class="line"><small>${esc(u.word)}</small><p>${esc(u.text)}</p></div>`).join('')||'まだ記録がありません'}</section>`;$ ('practiceWord').value=scenes[idx].word;promptScene()}else{progressView()}}let collectionMode='recommended',collectionNotice='';
 function openAdd(prefill=''){
  const form=$('addForm'),input=$('newWord');
  if(!form||!input)return;
@@ -1336,4 +1339,78 @@ function gradeReview(remembered){
 
 try{render();startCloudAuth()}catch(e){document.getElementById("app").textContent="起動エラー: "+e.message}
 document.addEventListener('visibilitychange',()=>{let v=$('sampleVideo');if(v&&document.hidden)v.pause();});
+function enablePressTabBar(nav,select){
+ if(!nav||!('PointerEvent' in window))return;
+ nav.dataset.tabSlide='on';
+ let hold=null,blockTouchClickUntil=0;
+ const buttonFor=node=>node?.closest?.('button[data-nav-page]');
+ function preview(button){
+  nav.querySelector('[data-press-preview]')?.removeAttribute('data-press-preview');
+  if(button&&nav.contains(button))button.setAttribute('data-press-preview','true');
+ }
+ function inside(event){
+  const b=nav.getBoundingClientRect();
+  return event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top-18&&event.clientY<=b.bottom+18;
+ }
+ function hit(event){
+  if(!inside(event))return null;
+  const b=nav.getBoundingClientRect(),y=Math.max(b.top+1,Math.min(event.clientY,b.bottom-1));
+  const button=buttonFor(document.elementFromPoint(event.clientX,y));
+  return button&&nav.contains(button)?button:null;
+ }
+ function clear(){
+  const old=hold;
+  if(!old)return;
+  clearTimeout(old.timer);hold=null;preview(null);
+ }
+ nav.addEventListener('pointerdown',event=>{
+  if(event.pointerType!=='touch'||!event.isPrimary)return;
+  blockTouchClickUntil=0;clear();
+  const button=buttonFor(event.target);
+  if(!button||!nav.contains(button))return;
+  const state={id:event.pointerId,x:event.clientX,y:event.clientY,armed:false,last:event};
+  hold=state;
+  state.timer=setTimeout(()=>{
+   if(hold!==state||!button.isConnected||!inside(state.last))return;
+   state.armed=true;preview(hit(state.last)||button);
+   try{nav.setPointerCapture(state.id);}catch{}
+  },270);
+ });
+ nav.addEventListener('pointermove',event=>{
+  const state=hold;
+  if(!state||state.id!==event.pointerId)return;
+  state.last=event;
+  if(!state.armed){
+   if(Math.hypot(event.clientX-state.x,event.clientY-state.y)>10)clear();
+   return;
+  }
+  preview(hit(event));
+ },{passive:true});
+ function end(event){
+  const state=hold;
+  if(!state||state.id!==event.pointerId)return;
+  const armed=state.armed;
+  const target=armed&&event.type==='pointerup'?hit(event):null;
+  if(armed)blockTouchClickUntil=performance.now()+550;
+  clear();
+  if(target)select(target.dataset.navPage);
+ }
+ nav.addEventListener('pointerup',end);
+ nav.addEventListener('pointercancel',end);
+ nav.addEventListener('lostpointercapture',event=>{if(event.target===nav)end(event);});
+ nav.addEventListener('click',event=>{
+  if(event.detail>0&&performance.now()<blockTouchClickUntil&&buttonFor(event.target)){
+   blockTouchClickUntil=0;
+   event.preventDefault();event.stopImmediatePropagation();
+  }
+ },true);
+ nav.addEventListener('contextmenu',event=>{
+  if(hold?.armed||performance.now()<blockTouchClickUntil)event.preventDefault();
+ });
+ window.addEventListener('blur',clear);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+}
+if(new URLSearchParams(location.search).get('tabslide')==='1'){
+ enablePressTabBar($('nav'),p=>{if(p!==page)go(p);});
+}
 </script></html>
