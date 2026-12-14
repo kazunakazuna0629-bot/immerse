@@ -1260,7 +1260,7 @@ function reviewHome(){
  const app=$('app');
  let count;try{count=reviewQueue(readReview(),dayKey()).length}catch{}
  const entry=`<section><button id="reviewEntry" class="reviewEntry" type="button" onclick="startReview()"><strong>今日の復習</strong><small>${count===undefined?'復習を開く':count+'枚 ›'}</small></button></section>`;
- (app.querySelector('.saveEntryCard')||app.querySelector('.hello')).insertAdjacentHTML('afterend',entry);
+ (app.querySelector('.saveEntryCard')||app.querySelector('.hello')).insertAdjacentHTML('afterend',entry+'<section><a class="reviewEntry" href="./voice-beta.html"><strong>AI英会話（試験版）</strong><small>声で練習する ›</small></a></section>');
 }
 function startReview(){
  if(!requireAccount())return;
