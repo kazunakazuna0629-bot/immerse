@@ -21,6 +21,13 @@ function contextTail(history,budget) {
 export function spokenReply(text) {
   return String(text??"").replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/^.*?<\/think>/is,"").split(/<think>/i)[0].replace(/^(?:Assistant|AI):\s*/i,"").trim();
 }
+// Keep the visual transcript intact. Never ask TTS to name pictographs.
+export function speechText(text) {
+  return String(text??"")
+    .replace(/([0-9])\uFE0F?\u20E3/gu,"$1").replace(/[#*]\uFE0F?\u20E3/gu," ")
+    .replace(/(?:\p{Extended_Pictographic}|\p{Emoji_Presentation}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200D\uFE0E\uFE0F\u{E0020}-\u{E007F}])+/gu," ")
+    .replace(/\s+([.,!?;:])/gu,"$1").replace(/\s+/gu," ").trim();
+}
 export function resample(parts,inputRate,limit=21) {
   const size=Math.min(parts.reduce((n,p)=>n+p.length,0),inputRate*limit);
   const input=new Float32Array(size);let offset=0;
@@ -65,12 +72,14 @@ function mount(){
   let stopPlayback=()=>{};
   function play(text,caption){
     stopPlayback();
+    const spoken=speechText(text);
+    if(!/[\p{L}\p{N}]/u.test(spoken)){if(caption)caption.textContent=text;return Promise.resolve(false);}
     const locale=$("accent").value;
     const voice=matchingVoice(synth?.getVoices()??[],locale);
     if(!voice){if(caption)caption.textContent=text;say("選んだ地域の端末内音声がありません。字幕に表示しました。");return Promise.resolve(false);}
     synth.cancel();
     return new Promise(resolve=>{
-      const u=new SpeechSynthesisUtterance(text);playback=u;u.lang=locale;u.voice=voice;u.rate=.96;
+      const u=new SpeechSynthesisUtterance(spoken);playback=u;u.lang=locale;u.voice=voice;u.rate=.96;
       let settled=false, timer, fallbackText;
       const done=(ok,cancel=false)=>{
         if(settled)return;settled=true;clearTimeout(timer);clearTimeout(fallbackText);
@@ -80,11 +89,11 @@ function mount(){
         resolve(ok);
       };
       stopPlayback=()=>done(false,true);
-      u.onboundary=e=>{if(caption&&playback===u){const cur=text.slice(0,e.charIndex+(e.charLength||1));if(cur.length>=caption.textContent.length)caption.textContent=cur;}};
+      u.onboundary=e=>{if(caption&&playback===u){const cur=spoken===text?text.slice(0,e.charIndex+(e.charLength||1)):text;if(cur.length>=caption.textContent.length)caption.textContent=cur;}};
       u.onend=()=>done(true);
       u.onerror=()=>done(false);
       fallbackText=setTimeout(()=>{if(caption&&!caption.textContent)caption.textContent=text;},1400);
-      timer=setTimeout(()=>done(false,true),Math.max(6500,Math.min(30000,text.length*125+3500)));
+      timer=setTimeout(()=>done(false,true),Math.max(6500,Math.min(30000,spoken.length*125+3500)));
       try{synth.speak(u);}catch{done(false);}
     });
   }
