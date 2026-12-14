@@ -35,6 +35,12 @@ export function resample(parts,inputRate,limit=21) {
 export function matchingVoice(voices, locale) {
   return voices.filter(v=>v.localService===true && v.lang.replace("_","-").toLowerCase()===locale.toLowerCase()).sort((a,b)=>Number(b.default)-Number(a.default))[0];
 }
+export function startupErrorMessage(error) {
+  if (/unable to find a compatible gpu|no suitable gpu adapter|failed to get.*gpu adapter/i.test(String(error?.message ?? ""))) {
+    return "このブラウザでは英会話AIに必要なGPUを利用できません。別の対応端末・ブラウザでお試しください。";
+  }
+  return "AIモデルを読み込めませんでした。Wi-Fiにつないで、もう一度お試しください。";
+}
 if(typeof document!=="undefined") mount();
 function mount(){
   const $=id=>document.getElementById(id);
@@ -93,7 +99,7 @@ function mount(){
         if(current===attempt){const n=Math.round((r.progress||0)*100);say(`AIを準備中… ${n}%`);}
       }},{context_window_size:1024});
       say(mic?"準備完了。「会話を始める」または文字入力から始められます。":"準備完了。この環境では文字入力のみ使えます。");
-    }catch(error){console.warn("Immerse WebGPU initialization:",error);say("AIを起動できませんでした。対応ブラウザや空き容量を確認してください。");}
+    }catch(error){console.warn("Immerse WebGPU initialization:",error);say(startupErrorMessage(error));}
     finally{loadingChat=false;update();}
   });
   async function chat(text,isCurrent=()=>true){
@@ -182,10 +188,10 @@ function mount(){
   autoButton.addEventListener("click",async()=>{
     if(autoSession){closeAuto();return;}
     if(!engine||!mic||working||recording)return;
-    const a={gate:new VoiceTurn(),preview:null,line:null,previewFrame:0,ctx:null,stream:null};
+    const a={gate:new VoiceTurn(),preview:null,line:null,previewFrame:0,ctx:null,stream:null,captureReady:false};
     autoSession=a;working=true;autoButton.textContent="会話を終了";update();
     // Start the first spoken cue synchronously within the tap on mobile Safari.
-    const intro = play("I’m listening.");
+    const intro = play("One moment while I get ready.");
     const open=()=>autoSession===a;
     try{
       say("音声の準備中。まだ録音していません…");
@@ -201,7 +207,7 @@ function mount(){
       a.mute=a.ctx.createGain();a.mute.gain.value=0;
       a.source.connect(a.node);a.node.connect(a.mute);a.mute.connect(a.ctx.destination);
       a.controller=new AutoTurns({
-        capture:on=>{tracks.forEach(t=>{t.enabled=on;});if(on){a.gate.reset();a.previewFrame=0;}},
+        capture:on=>{a.captureReady=false;tracks.forEach(t=>{t.enabled=on;});if(on){a.gate.reset();a.previewFrame=0;say("マイクを接続しています…");}},
         transcribe:async parts=>{
           await a.preview?.catch(()=>{});if(!open())return "";
           const text=await transcribe({parts,ctx:a.ctx});
@@ -210,15 +216,15 @@ function mount(){
         reply:chat,
         notify:(phase,reason)=>{
           if(!open())return;
-          if(phase==="listen")say(introPlayed?"聞いています。話し終えると自動で返します。":"聞いています。返答は字幕に表示されます。");
-          else if(phase==="transcribe")say("英語を聞き取っています…");
+          if(phase==="transcribe")say("英語を聞き取っています…");
           else if(phase==="unheard")say("聞き取れませんでした。もう一度どうぞ。");
           else if(phase==="failure")closeAuto("error");
           else if(phase==="closed"&&reason==="idle")closeAuto("idle");
         }
       });
       a.node.port.onmessage=e=>{
-        if(!open()||a.controller.phase!=="listen")return;
+        if(!open()||a.controller.phase!=="listen"||!tracks.some(t=>t.enabled&&t.readyState==="live"))return;
+        if(!a.captureReady){a.captureReady=true;say(introPlayed?"話してOK。話し終えると自動で返します。":"話してOK。返答は字幕でも確認できます。");}
         const event=a.gate.feed(e.data,a.ctx.sampleRate);
         if(event?.type==="start"){a.controller.speech();a.line=line("you","");}
         if(event?.type==="end"){void a.controller.finish(event.parts);return;}
