@@ -1425,34 +1425,70 @@ function scanEnglish(){
  #englishScanner button{font:600 14px system-ui;border:none;background:#e1efe8;color:#155743;border-radius:14px;padding:12px;min-height:44px;flex:1;width:auto;margin:0}
  #englishScanner .go{background:#125944;color:white}
  #englishScanner div{display:flex;align-items:center;gap:8px;margin:12px 0}
+ #englishScanner .scan-head{position:sticky;top:-20px;z-index:1;background:#fbfcf9;padding:10px 0;margin:0 0 8px}
  #englishScanner [hidden]{display:none!important}
  #englishScanner canvas{max-width:100%;max-height:38dvh;display:block;margin:auto;touch-action:none;cursor:crosshair}
  #englishScanner textarea{box-sizing:border-box;width:100%;font:18px/1.5 system-ui;background:white;color:#123;border:1px solid #abcfc4;border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text}
  #englishScanner small{display:block;color:#48645b}
- </style><div><strong style="font-size:19px;flex:3">英文を読み取る</strong><button>閉じる</button></div>
+ </style><div class="scan-head"><strong style="font-size:19px;flex:3">英文を読み取る</strong><button>閉じる</button></div>
  <div><button class="go">カメラで撮る</button><button>写真を選ぶ</button></div>
  <input hidden type=file accept="image/*" capture="environment"><input hidden type=file accept="image/*">
  <small>写真は端末内で処理します。初回は読み取り用データをダウンロードします。</small>
- <article hidden>指で英文を囲んでください。<canvas></canvas>
+ <article hidden>英語が横書きに見える向きにして、読み取る部分を指で囲んでください。
+ <div><button>↶ 左に90°</button><button>↷ 右に90°</button></div>
+ <canvas></canvas>
  <div><button>全体に戻す</button><button class="go">読み取る</button></div></article>
  <output role=status></output>
  <footer hidden style="position:static;display:block;background:none;padding:0">
  <small>修正できます。文字を選択すると、その部分だけ使えます。</small>
  <textarea lang=en rows=4 aria-label="読み取った英文"></textarea>
+ <button type="button" hidden>文末の余計な記号を除く</button>
  <div><button>コピー</button><button class="go">保存欄に入れる</button></div>
  </footer>`
  document.body.append(d)
- const q=s=>d.querySelector(s), [close,camera,photo,reset,read,copy,use]=d.querySelectorAll('button'), c=q('canvas'),ctx=c.getContext('2d'), t=q('textarea'),out=q('output')
- let img,box,start,worker,epoch=0
+ const q=s=>d.querySelector(s), [close,camera,photo,left,right,reset,read,trim,copy,use]=d.querySelectorAll('button'), c=q('canvas'),ctx=c.getContext('2d'), t=q('textarea'),out=q('output')
+ let img,box,start,worker,epoch=0,viewW=0,viewH=0,turns=0
  close.onclick=()=>d.close()
  d.onclose=()=>{epoch++;worker?.terminate();d.remove()}
+ function paint(g){
+  g.save()
+  if(turns===1){g.translate(viewH,0);g.rotate(Math.PI/2)}
+  if(turns===2){g.translate(viewW,viewH);g.rotate(Math.PI)}
+  if(turns===3){g.translate(0,viewW);g.rotate(-Math.PI/2)}
+  g.drawImage(img,0,0,viewW,viewH)
+  g.restore()
+ }
+ function trailingNoise(text){
+  const m=text.trim().match(/([.!?][”’"']?)\s+([A-Za-z0-9 |_=~+*—-]{1,12})$/)
+  if(!m||!/[|_=~+*—]/.test(m[2])||(/[A-Za-z]{3}/.test(m[2])))return null
+  return text.trim().slice(0,m.index+m[1].length)
+ }
+ function updateTrim(){trim.hidden=trailingNoise(t.value)===null}
+ t.oninput=updateTrim
+ trim.onclick=()=>{
+  const clean=trailingNoise(t.value)
+  if(clean!==null){t.value=clean;updateTrim();out.textContent='文末の余計な文字を除きました。'}
+ }
+ function clearResult(){q('footer').hidden=true;t.value='';out.textContent='';updateTrim()}
+ function rotatedBox([x,y,w,h],width,height,delta){
+  return delta===1?[height-y-h,x,h,w]:[y,width-x-w,h,w]
+ }
+ function rotate(delta){
+  if(!img||read.disabled)return
+  box=rotatedBox(box,c.width,c.height,delta)
+  turns=(turns+delta+4)%4
+  start=null
+  c.width=turns%2?viewH:viewW;c.height=turns%2?viewW:viewH
+  clearResult();draw()
+ }
+ left.onclick=()=>rotate(-1);right.onclick=()=>rotate(1)
  function draw(){
   const [x,y,w,h]=box
-  ctx.drawImage(img,0,0,c.width,c.height)
+  paint(ctx)
   ctx.fillStyle='#001c1bb0';ctx.beginPath();ctx.rect(0,0,c.width,c.height);ctx.rect(x,y,w,h);ctx.fill('evenodd')
   ctx.strokeStyle='#59ffbc';ctx.lineWidth=Math.max(2,c.width/150);ctx.strokeRect(x,y,w,h)
  }
- reset.onclick=()=>{box=[0,0,c.width,c.height];draw()}
+ reset.onclick=()=>{box=[0,0,c.width,c.height];clearResult();draw()}
  d.querySelectorAll('input').forEach((input,i)=>{
   ;[camera,photo][i].onclick=()=>input.click()
   input.onchange=async()=>{
@@ -1463,7 +1499,8 @@ function scanEnglish(){
    try{
     image.src=url;await image.decode();if(epoch!==id)return
     img=image;const scale=Math.min(1,2200/Math.max(img.naturalWidth,img.naturalHeight))
-    c.width=Math.round(img.naturalWidth*scale);c.height=Math.round(img.naturalHeight*scale)
+    turns=0;start=null
+    viewW=c.width=Math.max(1,Math.round(img.naturalWidth*scale));viewH=c.height=Math.max(1,Math.round(img.naturalHeight*scale))
     reset.onclick();q('article').hidden=false;out.textContent=''
    }catch{if(epoch===id)out.textContent='写真を開けません。JPEGかPNGでお試しください。'}finally{URL.revokeObjectURL(url)}
   }
@@ -1477,18 +1514,24 @@ function scanEnglish(){
   if(!start||!e.isPrimary)return
   const [x,y]=point(e),[a,b]=start
   if(Math.abs(x-a)<6||Math.abs(y-b)<6)return
-  box=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];draw()
+  box=[Math.min(x,a),Math.min(y,b),Math.abs(x-a),Math.abs(y-b)];clearResult();draw()
  }
  c.onlostpointercapture=()=>start=null
  read.onclick=async()=>{
   const id=++epoch
-  camera.disabled=photo.disabled=read.disabled=reset.disabled=true
+  camera.disabled=photo.disabled=read.disabled=reset.disabled=left.disabled=right.disabled=true
   q('footer').hidden=true;out.textContent='英語を読み取り中…'
   let timer
   try{
    const [x,y,w,h]=box, crop=document.createElement('canvas')
-   crop.width=Math.ceil(w)+24;crop.height=Math.ceil(h)+24
-   const g=crop.getContext('2d');g.fillStyle='white';g.fillRect(0,0,crop.width,crop.height);g.drawImage(img,x*img.naturalWidth/c.width,y*img.naturalHeight/c.height,w*img.naturalWidth/c.width,h*img.naturalHeight/c.height,12,12,w,h)
+   const scale=Math.min(Math.max(1.25,300/Math.max(h,1)),3,2300/Math.max(w,h))
+   crop.width=Math.ceil(w*scale)+32;crop.height=Math.ceil(h*scale)+32
+   const g=crop.getContext('2d')
+   g.fillStyle='white';g.fillRect(0,0,crop.width,crop.height)
+   g.beginPath();g.rect(16,16,w*scale,h*scale);g.clip()
+   g.translate(16-x*scale,16-y*scale);g.scale(scale,scale)
+   g.imageSmoothingQuality='high'
+   paint(g)
    const run=async()=>{
     if(!window.Tesseract)await new Promise((ok,fail)=>{
      const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';s.integrity='sha384-r1ru3tcf6FhnCFR4B7pIFG+BhFF9LlFtz/P1y4pblWn3AGs9y3lBx5SKLNf4+rED';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{s.remove();fail(new Error('OCR script'))};document.head.append(s)
@@ -1498,16 +1541,16 @@ function scanEnglish(){
     if(id!==epoch){engine.terminate();return}
     worker=engine
     await engine.setParameters({tessedit_pageseg_mode:'6'})
-    return (await engine.recognize(crop)).data.text
+    return (await engine.recognize(crop)).data
    }
    const result=await Promise.race([run(),new Promise((_,fail)=>timer=setTimeout(fail,60000))])
    if(id!==epoch)return
-   t.value=(result||'').trim().replace(/\s+/g,' ')
-   out.textContent=t.value?'':'英文が見つかりません。範囲を変えてください。'
-   q('footer').hidden=!t.value
-   if(t.value)d.scrollTop=d.scrollHeight
+   t.value=(result?.text||'').trim().replace(/\s+/g,' ')
+   out.textContent=!t.value?'英文が見つかりません。写真を回すか、範囲を変えてください。':result.confidence<65?'読みにくい部分がありました。向きや範囲を変えるか、英文を確認してください。':''
+   updateTrim();q('footer').hidden=!t.value
+   if(t.value)q('footer').scrollIntoView({block:'nearest',inline:'nearest'})
   }catch{out.textContent='読み取れませんでした。通信を確認して再度お試しください。'}
-  finally{clearTimeout(timer);epoch++;worker?.terminate();worker=null;camera.disabled=photo.disabled=read.disabled=reset.disabled=false}
+  finally{clearTimeout(timer);epoch++;worker?.terminate();worker=null;camera.disabled=photo.disabled=read.disabled=reset.disabled=left.disabled=right.disabled=false}
  }
  const chosen=()=> (t.value.slice(t.selectionStart,t.selectionEnd)||t.value).trim()
  copy.onclick=async()=>{
